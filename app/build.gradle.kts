@@ -35,3 +35,23 @@ dependencies {
     implementation("org.tensorflow:tensorflow-lite:2.16.1")
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
+
+
+val skinModelFile = layout.projectDirectory.file("src/main/assets/selfie_multiclass_256x256.tflite")
+val downloadSkinModel by tasks.registering {
+    outputs.file(skinModelFile)
+    doLast {
+        val model = skinModelFile.asFile
+        if (!model.exists() || model.length() != 16371837L) {
+            model.parentFile.mkdirs()
+            val url = java.net.URL("https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/1/selfie_multiclass_256x256.tflite")
+            url.openStream().use { input -> model.outputStream().use { output -> input.copyTo(output) } }
+        }
+        val digest = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(model.readBytes()).joinToString("") { "%02x".format(it) }
+        check(digest == "c6748b1253a99067ef71f7e26ca71096cd449baefa8f101900ea23016507e0e0") {
+            "Skin segmentation model checksum mismatch"
+        }
+    }
+}
+tasks.named("preBuild").configure { dependsOn(downloadSkinModel) }
