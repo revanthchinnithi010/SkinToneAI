@@ -118,6 +118,8 @@ class OfflineVideoExporter(private val context: Context) {
                         val frame = retriever.getFrameAtTime(timeUs, MediaMetadataRetriever.OPTION_CLOSEST)
                         if (frame == null) {
                             encoder.queueInputBuffer(inputIndex, 0, 0, timeUs, 0)
+                            frameIndex++
+                            onProgress((frameIndex.toFloat() / frameCount.toFloat()).coerceIn(0f, 0.98f))
                         } else {
                             val scaled = if (frame.width != width || frame.height != height)
                                 Bitmap.createScaledBitmap(frame, width, height, true) else frame
