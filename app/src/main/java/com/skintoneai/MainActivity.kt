@@ -32,13 +32,13 @@ private fun SkinToneScreen() {
     var videoUri by remember { mutableStateOf<Uri?>(null) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { videoUri = it }
     val context = androidx.compose.ui.platform.LocalContext.current
-    val player = remember { ExoPlayer.Builder(context).build() }
-    DisposableEffect(player) { onDispose { player.release() } }
+    val exoPlayer = remember { ExoPlayer.Builder(context).build() }
+    DisposableEffect(exoPlayer) { onDispose { exoPlayer.release() } }
     LaunchedEffect(videoUri) {
         videoUri?.let {
-            player.setMediaItem(MediaItem.fromUri(it))
-            player.prepare()
-            player.playWhenReady = false
+            exoPlayer.setMediaItem(MediaItem.fromUri(it))
+            exoPlayer.prepare()
+            exoPlayer.playWhenReady = false
         }
     }
     MaterialTheme {
@@ -49,7 +49,7 @@ private fun SkinToneScreen() {
                     Text(if (videoUri == null) "Choose video" else "Choose another video")
                 }
                 if (videoUri != null) {
-                    AndroidView(factory = { ctx -> PlayerView(ctx).apply { player = this@SkinToneScreen.player; useController = true } }, modifier = Modifier.fillMaxWidth().height(230.dp))
+                    AndroidView(factory = { ctx -> PlayerView(ctx).apply { player = exoPlayer; useController = true } }, modifier = Modifier.fillMaxWidth().height(230.dp))
                 } else {
                     Box(Modifier.fillMaxWidth().height(180.dp), contentAlignment = Alignment.Center) { Text("Selected video preview appears here") }
                 }
