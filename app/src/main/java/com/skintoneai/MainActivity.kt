@@ -4,6 +4,8 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -160,7 +162,7 @@ private fun SkinToneScreen() {
                                     val saved = OfflineVideoExporter(context).export(
                                         selected, engine, tone, brightness, smoothness
                                     ) { value ->
-                                        context.mainExecutor.execute { exportProgress = value }
+                                        Handler(Looper.getMainLooper()).post { exportProgress = value }
                                     }
                                     withContext(Dispatchers.Main) {
                                         exportedUri = saved
@@ -181,7 +183,7 @@ private fun SkinToneScreen() {
                     ) { Text(if (exporting) "Exporting…" else "Export retouched MP4") }
 
                     if (exporting) {
-                        LinearProgressIndicator(progress = { exportProgress }, modifier = Modifier.fillMaxWidth())
+                        LinearProgressIndicator(progress = exportProgress, modifier = Modifier.fillMaxWidth())
                         Text("${(exportProgress * 100).toInt()}% complete")
                         OutlinedButton(
                             onClick = { exportJob?.cancel() },
