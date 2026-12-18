@@ -1,3 +1,6 @@
+import java.net.URL
+import java.security.MessageDigest
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -44,10 +47,10 @@ val downloadSkinModel by tasks.registering {
         val model = skinModelFile.asFile
         if (!model.exists() || model.length() != 16371837L) {
             model.parentFile.mkdirs()
-            val url = java.net.URL("https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/1/selfie_multiclass_256x256.tflite")
+            val url = URL("https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/1/selfie_multiclass_256x256.tflite")
             url.openStream().use { input -> model.outputStream().use { output -> input.copyTo(output) } }
         }
-        val digest = java.security.MessageDigest.getInstance("SHA-256")
+        val digest = MessageDigest.getInstance("SHA-256")
             .digest(model.readBytes()).joinToString("") { "%02x".format(it) }
         check(digest == "c6748b1253a99067ef71f7e26ca71096cd449baefa8f101900ea23016507e0e0") {
             "Skin segmentation model checksum mismatch"
